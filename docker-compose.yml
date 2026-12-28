@@ -1,0 +1,54 @@
+# Attic Salon — Synology DS216+II (4GB RAM, Intel Celeron N3060) Optimized Compose
+#
+# 1) LAN / Tailscale 전용 실행:
+#    docker compose up -d
+#
+# 2) Cloudflare Tunnel 외부 HTTPS + 피클 MCP/웹 브릿지 동시 실행:
+#    docker compose --profile tunnel up -d
+#
+# 3) 로컬 소스에서 직접 빌드하고 싶을 때:
+#    docker compose up -d --build
+
+services:
+  attic-salon:
+    image: ghcr.io/${GITHUB_OWNER:-your-github-id}/attic-salon:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: attic-salon
+    restart: unless-stopped
+    ports:
+      - "${ATTIC_PORT:-8088}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DATA_DIR=/data
+      - APP_ENV=production
+    volumes:
+      - ./data:/data
+    # DS216+II 리소스 가드레일 (NAS 기본 동작 보호)
+    mem_limit: 256m
+    memswap_limit: 384m
+    cpus: 0.50
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: attic-salon-tunnel
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - attic-salon
+    mem_limit: 64m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: "2m"
+        max-file: "2"

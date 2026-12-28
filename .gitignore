@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Local data & secrets
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Frontend (Phase 2+)
+frontend/node_modules/
+frontend/dist/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
