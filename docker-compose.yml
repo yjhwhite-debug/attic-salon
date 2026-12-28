@@ -26,10 +26,8 @@ services:
       - APP_ENV=production
     volumes:
       - ./data:/data
-    # DS216+II 리소스 가드레일 (NAS 기본 동작 보호)
+    # DS216+II 메모리 가드레일 (구형 3.10 커널은 CPU CFS 제한 미지원)
     mem_limit: 256m
-    memswap_limit: 384m
-    cpus: 0.50
     logging:
       driver: json-file
       options:
@@ -45,7 +43,6 @@ services:
     depends_on:
       - attic-salon
     mem_limit: 64m
-    cpus: 0.25
     logging:
       driver: json-file
       options:
